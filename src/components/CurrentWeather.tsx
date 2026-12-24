@@ -1,6 +1,7 @@
 "use client";
 
 import type { CurrentWeather as ICurrentWeather } from "@/types/weather";
+import { convert } from "@/lib/temperature";
 import { getWeatherInfo } from "@/lib/weatherCodes";
 import { useTheme } from "@/context/ThemeContext";
 
@@ -10,13 +11,9 @@ interface Props {
   isCelsius: boolean;
 }
 
-function convert(temp: number, isCelsius: boolean) {
-  return isCelsius ? temp : Math.round(temp * 9 / 5 + 32);
-}
-
 export function CurrentWeather({ weather, city, isCelsius }: Props) {
   const { theme } = useTheme();
-  const info = getWeatherInfo(weather.weatherCode);
+  const info = getWeatherInfo(weather.weatherCode, weather.isDay);
   const unit = isCelsius ? "°C" : "°F";
   const gradientClass = theme === "dark" ? info.darkBg : info.bg;
 
@@ -36,7 +33,7 @@ export function CurrentWeather({ weather, city, isCelsius }: Props) {
       <div className="flex gap-6 text-sm">
         <span>🌡️ 체감 {convert(weather.feelsLike, isCelsius)}{unit}</span>
         <span>💧 습도 {weather.humidity}%</span>
-        <span>💨 {weather.windSpeed} m/s</span>
+        <span>💨 {weather.windSpeed.toFixed(1)} m/s</span>
       </div>
     </div>
   );

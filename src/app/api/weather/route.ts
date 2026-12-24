@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getCached, setCached } from "@/lib/cache";
+import { getCached, getStale, setCached } from "@/lib/cache";
 
 const VALID_TIMEZONES = new Set([
   "Africa/Abidjan","Africa/Lagos","Africa/Nairobi","Africa/Cairo","America/New_York",
@@ -41,24 +41,31 @@ export async function GET(request: NextRequest) {
   const url = new URL("https://api.open-meteo.com/v1/forecast");
   url.searchParams.set("latitude", String(lat));
   url.searchParams.set("longitude", String(lon));
-  url.searchParams.set("current", "temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m");
+  url.searchParams.set("current", "temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m,is_day");
+  url.searchParams.set("hourly", "temperature_2m,weather_code,precipitation_probability,precipitation,wind_speed_10m,is_day");
+  url.searchParams.set("forecast_hours", "26"); // 24칸 + 캐시가 정시를 넘길 때의 여유 2칸
+  url.searchParams.set("wind_speed_unit", "ms");
   url.searchParams.set("daily", "weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,wind_speed_10m_max,uv_index_max,sunrise,sunset");
   url.searchParams.set("timezone", tz);
   url.searchParams.set("forecast_days", "7");
 
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 5000);
   try {
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 5000);
     const res = await fetch(url.toString(), {
       signal: controller.signal,
-      next: { revalidate: 600 },
+      // Next.js fetch 캐시는 만료된 응답도 돌려주므로 쓰지 않고, 10분 캐시는 cache.ts에 맡긴다.
+      cache: "no-store",
     });
-    clearTimeout(timeout);
     if (!res.ok) throw new Error("날씨 API 오류");
     const data = await res.json();
     setCached(cacheKey, data);
     return NextResponse.json(data);
   } catch {
+    const stale = getStale(cacheKey);
+    if (stale) return NextResponse.json(stale);
     return NextResponse.json({ error: "날씨 데이터를 가져오지 못했습니다." }, { status: 500 });
+  } finally {
+    clearTimeout(timeout);
   }
 }

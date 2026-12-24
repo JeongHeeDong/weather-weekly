@@ -5,7 +5,15 @@ interface WeatherInfo {
   darkBg: string;
 }
 
-export function getWeatherInfo(code: number): WeatherInfo {
+const NIGHT_EMOJI: Record<string, string> = { "☀️": "🌙", "⛅": "☁️" };
+
+/** isDay가 false면 해가 그려진 맑음·구름조금 아이콘만 밤용으로 바꾼다. */
+export function getWeatherInfo(code: number, isDay = true): WeatherInfo {
+  const info = getDayWeatherInfo(code);
+  return isDay ? info : { ...info, emoji: NIGHT_EMOJI[info.emoji] ?? info.emoji };
+}
+
+function getDayWeatherInfo(code: number): WeatherInfo {
   if (code === 0) return { emoji: "☀️", label: "맑음", bg: "from-sky-300 to-blue-400", darkBg: "from-sky-900 to-blue-950" };
   if (code <= 3) return { emoji: "⛅", label: "구름조금", bg: "from-blue-300 to-slate-400", darkBg: "from-blue-900 to-slate-900" };
   if (code <= 48) return { emoji: "🌫️", label: "안개", bg: "from-gray-300 to-slate-400", darkBg: "from-gray-800 to-slate-900" };

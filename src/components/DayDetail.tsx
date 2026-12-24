@@ -1,14 +1,11 @@
 import type { DailyWeather } from "@/types/weather";
+import { convert } from "@/lib/temperature";
 import { getWeatherInfo, getUVLabel, getDayOfWeek } from "@/lib/weatherCodes";
 
 interface Props {
   day: DailyWeather;
   index: number;
   isCelsius: boolean;
-}
-
-function convert(temp: number, isCelsius: boolean) {
-  return isCelsius ? temp : Math.round(temp * 9 / 5 + 32);
 }
 
 export function DayDetail({ day, index, isCelsius }: Props) {
@@ -38,7 +35,7 @@ export function DayDetail({ day, index, isCelsius }: Props) {
         </div>
         <div className="flex flex-col gap-1">
           <span className="text-xs" style={{ color: "var(--text-secondary)" }}>풍속</span>
-          <span className="text-base font-medium">💨 {day.windSpeed} m/s</span>
+          <span className="text-base font-medium">💨 {day.windSpeed.toFixed(1)} m/s</span>
         </div>
         <div className="flex flex-col gap-1">
           <span className="text-xs" style={{ color: "var(--text-secondary)" }}>자외선 지수</span>

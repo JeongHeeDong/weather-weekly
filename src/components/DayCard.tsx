@@ -1,6 +1,7 @@
 "use client";
 
 import type { DailyWeather } from "@/types/weather";
+import { convert } from "@/lib/temperature";
 import { getWeatherInfo, getDayOfWeek } from "@/lib/weatherCodes";
 
 interface Props {
@@ -9,10 +10,6 @@ interface Props {
   isSelected: boolean;
   isCelsius: boolean;
   onClick: () => void;
-}
-
-function convert(temp: number, isCelsius: boolean) {
-  return isCelsius ? temp : Math.round(temp * 9 / 5 + 32);
 }
 
 export function DayCard({ day, index, isSelected, isCelsius, onClick }: Props) {

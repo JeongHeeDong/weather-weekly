@@ -68,7 +68,13 @@ export default function HomePage() {
               city={activeCity}
               isCelsius={isCelsius}
             />
-            <WeeklyForecast daily={data.daily} isCelsius={isCelsius} />
+            <WeeklyForecast
+              daily={data.daily}
+              hourly={data.hourly}
+              utcOffsetSeconds={data.utcOffsetSeconds}
+              locationKey={`${activeLat},${activeLon}`}
+              isCelsius={isCelsius}
+            />
           </>
         )}
       </main>

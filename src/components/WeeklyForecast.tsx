@@ -1,16 +1,20 @@
 "use client";
 
 import { useState } from "react";
-import type { DailyWeather } from "@/types/weather";
+import type { DailyWeather, HourlyWeather } from "@/types/weather";
 import { DayCard } from "./DayCard";
 import { DayDetail } from "./DayDetail";
+import { HourlyForecast } from "./HourlyForecast";
 
 interface Props {
   daily: DailyWeather[];
+  hourly: HourlyWeather[];
+  utcOffsetSeconds: number;
+  locationKey: string;
   isCelsius: boolean;
 }
 
-export function WeeklyForecast({ daily, isCelsius }: Props) {
+export function WeeklyForecast({ daily, hourly, utcOffsetSeconds, locationKey, isCelsius }: Props) {
   const [selected, setSelected] = useState(0);
 
   return (
@@ -29,6 +33,15 @@ export function WeeklyForecast({ daily, isCelsius }: Props) {
         ))}
       </div>
       <DayDetail day={daily[selected]} index={selected} isCelsius={isCelsius} />
+      {selected === 0 && (
+        // key: 도시를 바꾸면 가로 스크롤을 처음으로 되돌린다
+        <HourlyForecast
+          key={locationKey}
+          hourly={hourly}
+          utcOffsetSeconds={utcOffsetSeconds}
+          isCelsius={isCelsius}
+        />
+      )}
     </section>
   );
 }
